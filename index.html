@@ -1,0 +1,356 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --slate-0:#14161c; --slate-1:#1b1e26; --slate-2:#262a35;
+    --ink:#f1ece1; --ink-dim:#8b8a86; --glow:#e9c9a0; --line:rgba(241,236,225,0.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"Gowun Dodum",system-ui,sans-serif;color:var(--ink-dim);
+    background:
+      radial-gradient(120% 80% at 50% -10%, #3a3340 0%, rgba(58,51,64,0) 55%),
+      radial-gradient(100% 70% at 50% 115%, #2a2f3a 0%, rgba(42,47,58,0) 60%),
+      var(--slate-0);
+    display:flex;flex-direction:column;align-items:center;min-height:100%;overflow:hidden;user-select:none;
+  }
+  .stage{width:100%;max-width:420px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px 36px;gap:22px;}
+  .eyebrow{font-size:13px;letter-spacing:0.14em;opacity:0.7;text-align:center;}
+
+  .card-wrap{position:relative;width:300px;height:360px;}
+  .card{position:absolute;inset:0;border-radius:20px;
+    background:linear-gradient(160deg,var(--slate-2) 0%,var(--slate-1) 48%,#15171d 100%);
+    box-shadow:0 30px 60px -24px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,255,255,0.06),inset 0 0 0 1px rgba(255,255,255,0.04);
+    overflow:hidden;}
+  .card::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0) 40%);pointer-events:none;}
+
+  .text-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:34px 30px;text-align:center;}
+  .resolution{font-family:"Gowun Batang",serif;color:var(--ink);font-size:25px;line-height:1.7;letter-spacing:0.01em;word-break:keep-all;
+    text-shadow:0 0 22px rgba(233,201,160,0.18);}
+
+  canvas.dust{position:absolute;inset:0;width:100%;height:100%;border-radius:20px;touch-action:none;cursor:grab;}
+  canvas.dust:active{cursor:grabbing;}
+
+  .hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12.5px;letter-spacing:0.06em;color:rgba(20,22,28,0.55);pointer-events:none;transition:opacity .4s ease;}
+
+  .status{text-align:center;min-height:24px;font-family:"Gowun Batang",serif;font-size:16px;color:var(--ink);opacity:0.9;}
+
+  .write{position:absolute;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:34px 28px;}
+  .write p{font-family:"Gowun Batang",serif;color:var(--ink);font-size:18px;line-height:1.6;margin:0;text-align:center;opacity:0.9;word-break:keep-all;}
+  .write textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--ink);
+    font-family:"Gowun Batang",serif;font-size:20px;line-height:1.6;text-align:center;resize:none;outline:none;padding:8px 4px;height:92px;}
+  .write textarea::placeholder{color:var(--ink-dim);opacity:0.55;}
+
+  .lock{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:30px 26px;text-align:center;background:rgba(20,22,28,0.30);}
+  .lock p{font-family:"Gowun Batang",serif;color:var(--ink);font-size:17px;line-height:1.6;margin:0;opacity:0.94;word-break:keep-all;}
+  .lock textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--ink);
+    font-family:"Gowun Batang",serif;font-size:20px;line-height:1.6;text-align:center;resize:none;outline:none;padding:8px 4px;height:88px;}
+  .lock textarea::placeholder{color:var(--ink-dim);opacity:0.55;}
+  .lock .miss{font-size:12.5px;color:var(--ink-dim);min-height:16px;}
+
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  button.btn{font-family:"Gowun Dodum",sans-serif;font-size:13px;letter-spacing:0.04em;color:var(--ink-dim);background:rgba(255,255,255,0.04);border:1px solid var(--line);padding:9px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s;}
+  button.btn:hover{background:rgba(255,255,255,0.08);color:var(--ink);}
+  button.btn.primary{color:var(--slate-0);background:var(--glow);border-color:var(--glow);font-size:14px;padding:10px 22px;}
+
+  .demo-row{display:flex;gap:12px;align-items:center;opacity:0.78;}
+  .demo-row .tiny{font-family:"Gowun Dodum",sans-serif;font-size:12px;color:var(--ink-dim);background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;opacity:0.7;}
+  .demo-row .tiny:hover{opacity:1;}
+
+  .hidden{display:none !important;}
+</style>
+
+<div class="stage">
+  <div class="eyebrow" id="eyebrow">·</div>
+
+  <div class="card-wrap">
+    <div class="card">
+      <div class="write" id="writeState">
+        <p>오늘 지키고 싶은<br/>한 가지를 적어두세요.</p>
+        <textarea id="input" maxlength="60" placeholder="예) 하루에 물 두 잔" rows="2"></textarea>
+      </div>
+
+      <div class="text-layer hidden" id="textLayer"><div class="resolution" id="resolution"></div></div>
+      <canvas class="dust hidden" id="dust"></canvas>
+      <div class="hint hidden" id="hint">문질러서 먼지를 닦아보세요</div>
+
+      <div class="lock hidden" id="lockState">
+        <p>이 카드는 먼지에<br/>묻혔어요.<br/><br/>무슨 다짐을<br/>적어두셨나요?</p>
+        <textarea id="recall" maxlength="60" placeholder="기억하는 다짐을 적어보세요" rows="2"></textarea>
+        <div class="miss" id="lockMiss"></div>
+      </div>
+
+      <div class="lock hidden" id="deadState">
+        <p>더 이상 이<br/>다짐을 알 수 없어요.</p>
+        <div class="miss" id="deadNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status hidden" id="status"></div>
+
+  <div class="actions" id="writeActions"><button class="btn primary" id="saveBtn">다짐 적기</button></div>
+  <div class="actions hidden" id="lockActions"><button class="btn primary" id="recallBtn">기억해내기</button></div>
+  <div class="actions hidden" id="deadActions"><button class="btn primary" id="reviveBtn">다짐 되살리기</button></div>
+
+  <div class="demo-row hidden" id="demoRow">
+    <button class="tiny" id="ffBtn">데모: 먼지 쌓기</button>
+    <button class="tiny" id="resetBtn">처음부터</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- storage ---------- */
+  // 브라우저 localStorage 저장 (GitHub Pages 등 실제 웹 배포용)
+  async function load(k,fb){try{var v=localStorage.getItem(k);return v==null?fb:JSON.parse(v);}catch(e){return fb;}}
+  async function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  async function del(k){try{localStorage.removeItem(k);}catch(e){}}
+  var K={res:"dust:res",snap:"dust:snap",coats:"dust:coats",miss:"dust:miss",dead:"dust:dead"};
+
+  /* ---------- elements ---------- */
+  var $=function(id){return document.getElementById(id);};
+  var eyebrow=$("eyebrow"),writeState=$("writeState"),input=$("input"),
+      textLayer=$("textLayer"),resolutionEl=$("resolution"),
+      dust=$("dust"),hint=$("hint"),status=$("status"),
+      lockState=$("lockState"),recall=$("recall"),lockMiss=$("lockMiss"),
+      deadState=$("deadState"),deadNote=$("deadNote"),
+      writeActions=$("writeActions"),saveBtn=$("saveBtn"),
+      lockActions=$("lockActions"),recallBtn=$("recallBtn"),
+      deadActions=$("deadActions"),reviveBtn=$("reviveBtn"),
+      demoRow=$("demoRow"),ffBtn=$("ffBtn"),resetBtn=$("resetBtn");
+
+  var ctx=dust.getContext("2d",{willReadFrequently:true});
+  var W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2.5);
+  var S={res:null,snap:null,coats:0,miss:0,dead:false};
+
+  var MAX_MISS=5;   // 이만큼 틀리면 영구 잠금(되살리기 결제 필요)
+
+  var LAYER_ALPHA=0.40, MAX_COATS=10;   // 한 겹 진하기 / 최대 겹수
+
+  /* ---------- canvas ---------- */
+  function sizeCanvas(){var r=dust.getBoundingClientRect();
+    W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));
+    dust.width=Math.round(W*DPR);dust.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+  function roundClip(){var r=20;ctx.beginPath();ctx.moveTo(r,0);ctx.arcTo(W,0,W,H,r);ctx.arcTo(W,H,0,H,r);ctx.arcTo(0,H,0,0,r);ctx.arcTo(0,0,W,0,r);ctx.closePath();}
+
+  // paint one smooth coat on top (no counter)
+  function addLayerRaw(){
+    ctx.save();roundClip();ctx.clip();
+    var a=LAYER_ALPHA;
+    var g=ctx.createRadialGradient(W/2,H*0.42,W*0.14,W/2,H/2,W*0.95);
+    g.addColorStop(0,"rgba(210,202,188,"+(a*0.84).toFixed(3)+")");
+    g.addColorStop(1,"rgba(210,202,188,"+a.toFixed(3)+")");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    var dots=Math.floor(W*H*0.04);
+    for(var i=0;i<dots;i++){
+      var x=Math.random()*W,y=Math.random()*H,ga=Math.random()*0.10;
+      ctx.fillStyle=(Math.random()>0.5?"rgba(255,250,242,":"rgba(110,104,94,")+ga.toFixed(3)+")";
+      ctx.fillRect(x,y,1.1,1.1);
+    }
+    ctx.restore();
+  }
+  // settle ONE coat and count it (capped at MAX_COATS)
+  function addLayer(){
+    if(S.coats>=MAX_COATS)return false;
+    addLayerRaw();
+    S.coats++; save(K.coats,S.coats);
+    return true;
+  }
+
+  // soft eraser — fixed strength; thicker dust starts more opaque so it needs more passes
+  function wipeAt(x,y){
+    var step=0.45;
+    ctx.globalCompositeOperation="destination-out";
+    var r=30,g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,"rgba(0,0,0,"+step.toFixed(3)+")");
+    g.addColorStop(0.6,"rgba(0,0,0,"+(step*0.82).toFixed(3)+")");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.globalCompositeOperation="source-over";
+  }
+
+  /* ---------- snapshot save / restore (keeps the exact wiped state) ---------- */
+  function snapshot(){try{S.snap=dust.toDataURL("image/png");save(K.snap,S.snap);}catch(e){}}
+  function restoreSnap(cb){
+    var img=new Image();
+    img.onload=function(){ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);cb&&cb();};
+    img.onerror=function(){ctx.clearRect(0,0,W,H);cb&&cb();};
+    img.src=S.snap;
+  }
+  // average dust coverage 0..1 (sampled cheaply, only on events)
+  function measureDust(){
+    try{var d=ctx.getImageData(0,0,dust.width,dust.height).data,step=40,tot=0,sum=0;
+      for(var i=3;i<d.length;i+=4*step){tot++;sum+=d[i];}
+      return tot?sum/tot/255:0;}catch(e){return 0;}
+  }
+
+  /* ---------- status / date ---------- */
+  function refreshDate(){eyebrow.textContent=new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"long"}).format(new Date());}
+  function refreshStatus(){
+    var L=measureDust();
+    status.textContent = L<0.01?"깨끗해요" : L<0.30?"먼지가 살짝 앉았어요" : L<0.60?"먼지가 쌓이고 있어요" : "먼지가 가득 쌓였어요";
+  }
+  function showHint(on){if(on){hint.classList.remove("hidden");hint.style.opacity="1";}else hint.classList.add("hidden");}
+
+  /* ---------- screens ---------- */
+  function isLocked(){ return S.coats>=MAX_COATS; }
+  function hideAllOverlays(){
+    [writeState,writeActions,textLayer,lockState,lockActions,deadState,deadActions].forEach(function(el){el.classList.add("hidden");});
+  }
+  function buryCoat(){ // show the fully buried card
+    sizeCanvas();
+    if(S.snap) restoreSnap(function(){});
+    else { ctx.clearRect(0,0,W,H); for(var i=0;i<MAX_COATS;i++) addLayerRaw(); }
+  }
+  function showWrite(prefill){
+    hideAllOverlays();
+    writeState.classList.remove("hidden");writeActions.classList.remove("hidden");
+    dust.classList.add("hidden");hint.classList.add("hidden");
+    status.classList.add("hidden");demoRow.classList.add("hidden");
+    input.value=prefill||"";refreshDate();
+    setTimeout(function(){input.focus();},50);
+  }
+  function showLock(){
+    if(S.dead){ showDead(); return; }
+    hideAllOverlays();
+    dust.classList.remove("hidden");dust.style.pointerEvents="none";  // 닦기 불가
+    hint.classList.add("hidden");status.classList.add("hidden");
+    lockState.classList.remove("hidden");lockActions.classList.remove("hidden");
+    demoRow.classList.remove("hidden");ffBtn.classList.add("hidden");  // 잠금 중엔 먼지쌓기 숨김
+    resolutionEl.textContent="";
+    refreshDate(); buryCoat();
+    lockMiss.textContent="";recall.value="";
+    setTimeout(function(){recall.focus();},50);
+  }
+  function showDead(){
+    hideAllOverlays();
+    dust.classList.remove("hidden");dust.style.pointerEvents="none";
+    hint.classList.add("hidden");status.classList.add("hidden");
+    deadState.classList.remove("hidden");deadActions.classList.remove("hidden");
+    demoRow.classList.remove("hidden");ffBtn.classList.add("hidden");  // 되살리기/처음부터만
+    resolutionEl.textContent="";
+    refreshDate(); buryCoat();
+    deadNote.textContent="";
+  }
+  function showLive(){
+    if(isLocked()){ showLock(); return; }
+    hideAllOverlays();
+    textLayer.classList.remove("hidden");dust.classList.remove("hidden");dust.style.pointerEvents="auto";
+    status.classList.remove("hidden");demoRow.classList.remove("hidden");ffBtn.classList.remove("hidden");
+    resolutionEl.textContent=S.res;
+    sizeCanvas();refreshDate();
+    if(S.snap){
+      // returning: restore where you left off, then ONE more layer settles
+      restoreSnap(function(){ addLayer(); snapshot(); afterSettle(); });
+    }else{
+      ctx.clearRect(0,0,W,H); refreshStatus(); showHint(false);
+    }
+  }
+  // after dust settles (return / demo): if it just hit the cap, lock
+  function afterSettle(){
+    if(isLocked()){ showLock(); return; }
+    refreshStatus(); showHint(measureDust()>0.04);
+  }
+
+  /* ---------- wipe interaction ---------- */
+  function xy(e){var r=dust.getBoundingClientRect();var p=e.touches?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top};}
+  var drawing=false,last=null;
+  function down(e){drawing=true;hint.style.opacity="0";var p=xy(e);last=p;wipeAt(p.x,p.y);e.preventDefault();}
+  function move(e){
+    if(!drawing)return;
+    var p=xy(e);
+    if(last){var dx=p.x-last.x,dy=p.y-last.y,d=Math.hypot(dx,dy),n=Math.max(1,Math.floor(d/6));
+      for(var i=1;i<=n;i++)wipeAt(last.x+dx*(i/n),last.y+dy*(i/n));}
+    last=p;e.preventDefault();
+  }
+  function up(){if(!drawing)return;drawing=false;last=null;snapshot();refreshStatus();
+    if(measureDust()<0.01 && S.coats!==0){S.coats=0;save(K.coats,0);}}
+
+  dust.addEventListener("pointerdown",down);
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",up);
+  dust.addEventListener("touchstart",down,{passive:false});
+  dust.addEventListener("touchmove",move,{passive:false});
+  dust.addEventListener("touchend",up);
+  // also snapshot when leaving the page, so partial wiping is always saved
+  window.addEventListener("pagehide",function(){if(!dust.classList.contains("hidden"))snapshot();});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&!dust.classList.contains("hidden"))snapshot();});
+
+  /* ---------- buttons ---------- */
+  saveBtn.addEventListener("click",async function(){
+    var v=input.value.trim();if(!v){input.focus();return;}
+    S.res=v;S.snap=null;S.coats=0;S.miss=0;S.dead=false;
+    await save(K.res,v);await del(K.snap);await save(K.coats,0);await save(K.miss,0);await save(K.dead,false);
+    showLive();
+  });
+  input.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))saveBtn.click();});
+
+  ffBtn.addEventListener("click",function(){ addLayer(); snapshot(); afterSettle(); });
+  resetBtn.addEventListener("click",async function(){
+    await del(K.res);await del(K.snap);await del(K.coats);await del(K.miss);await del(K.dead);
+    S={res:null,snap:null,coats:0,miss:0,dead:false};
+    showWrite("");
+  });
+
+  function normalize(s){return s.trim().replace(/\s+/g," ");}
+  recallBtn.addEventListener("click",async function(){
+    if(S.dead)return;
+    var guess=normalize(recall.value);if(!guess)return recall.focus();
+    if(guess===normalize(S.res)){
+      // remembered: unlock + reset dust to clean
+      S.coats=0;S.snap=null;S.miss=0;
+      await save(K.coats,0);await del(K.snap);await save(K.miss,0);
+      showLive();
+    }else{
+      S.miss++; await save(K.miss,S.miss);
+      if(S.miss>=MAX_MISS){
+        S.dead=true; await save(K.dead,true);
+        showDead();
+      }else{
+        lockMiss.textContent = S.miss>=3 ? ("그 다짐이 아니에요 · "+S.res.length+"글자였어요 ("+S.miss+"/"+MAX_MISS+")") : "그 다짐이 아니에요";
+        recall.focus();
+      }
+    }
+  });
+  recall.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))recallBtn.click();});
+
+  // 다짐 되살리기 — 향후 유료 결제 트리거를 여기에 연결
+  reviveBtn.addEventListener("click",function(){
+    // TODO: 유료 결제 플로우 연결 (결제 성공 시 reviveCard() 호출)
+    deadNote.textContent="결제 기능은 아직 연결되지 않았어요.";
+  });
+  // 결제 성공 시 호출할 함수 (지금은 미사용)
+  async function reviveCard(){
+    S.coats=0;S.snap=null;S.miss=0;S.dead=false;
+    await save(K.coats,0);await del(K.snap);await save(K.miss,0);await save(K.dead,false);
+    showLive();
+  }
+  window.reviveCard=reviveCard; // 결제 콜백에서 호출할 수 있게 노출
+
+  window.addEventListener("resize",function(){
+    if(!dust.classList.contains("hidden")){
+      DPR=Math.min(window.devicePixelRatio||1,2.5);
+      var keep=S.snap; // re-fit by restoring current snapshot
+      sizeCanvas();
+      if(keep){var img=new Image();img.onload=function(){ctx.clearRect(0,0,W,H);ctx.drawImage(img,0,0,W,H);};img.src=keep;}
+    }
+  });
+
+  /* ---------- boot ---------- */
+  (async function init(){
+    S.res=await load(K.res,null);
+    S.snap=await load(K.snap,null);
+    S.coats=await load(K.coats,0);
+    S.miss=await load(K.miss,0);
+    S.dead=await load(K.dead,false);
+    if(S.res)showLive();else showWrite("");
+  })();
+})();
+</script>
